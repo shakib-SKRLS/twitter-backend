@@ -4,7 +4,12 @@ const tweetSchema = new mongoose.Schema({
   content: {
     type: String,
     required: true,
-    maxlength: [250, "tweet cannot be more than 250 char"]
+    maxlength: [280, "tweet cannot be more than 280 char"]
+  },
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
   },
   likes: [{
     type: mongoose.Schema.Types.ObjectId,

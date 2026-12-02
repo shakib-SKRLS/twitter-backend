@@ -16,10 +16,37 @@ app.use(passport.initialize());
 passportAuth(passport);
 app.use('/api', routes);
 
-app.listen(port, async () => {
-  console.log(`Server is running on http://localhost:${port}`);
+// JSON 404 for unknown routes (instead of Express's default HTML page).
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'Route not found',
+    error: 'Route not found'
+  });
+});
+
+// Global error handler — any error that reaches here becomes JSON, never HTML.
+app.use((err, req, res, next) => {
+  console.error(err);
+  const status = err.status || 500;
+  const message = status === 500 ? 'Internal server error' : err.message;
+  res.status(status).json({
+    success: false,
+    message,
+    error: message
+  });
+});
+
+// Connect to MongoDB first, then start listening — the server is only
+// up when the database is actually reachable.
+async function start() {
   await connectDB();
   console.log("Database connected");
+  app.listen(port, () => {
+    console.log(`Server is running on http://localhost:${port}`);
+  });
+}
 
-  
-});
+start();
+
+module.exports = app;

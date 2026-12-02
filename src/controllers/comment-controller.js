@@ -1,4 +1,5 @@
 const commentService = require('../services/comment-service');
+const { sendSuccess, sendError } = require('../utils/errors');
 
 const commentServiceInstance = new commentService();
 
@@ -6,19 +7,9 @@ const createComment = async (req, res) => {
     try {
         const { modelId, modelType, content } = req.body;
         const comment = await commentServiceInstance.create(modelId, modelType, req.user.id, content);
-        res.status(201).json({
-            message: 'Comment created successfully',
-            comment: comment,
-            success: true,
-            error: null
-        });
+        return sendSuccess(res, 201, 'Comment created successfully', { comment });
     } catch (error) {
-        res.status(400).json({
-            message: 'Failed to create comment',
-            comment: null,
-            success: false,
-            error: error.message
-        });
+        return sendError(res, error, 400);
     }
 };
 

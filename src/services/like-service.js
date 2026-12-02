@@ -1,4 +1,5 @@
 const { LikeRepository, TweetRepository } = require("../repository/index");
+const { AppError, isValidObjectId } = require("../utils/errors");
 
 class LikeService {
     constructor() {
@@ -7,18 +8,20 @@ class LikeService {
     }
 
     async toggleLike(modelId, modelType, userId) {
-        let likeable;
-
-        if (modelType === "Tweet") {
-            likeable = await this.tweetRepository.get(modelId);
-        } else if (modelType === "Comment") {
-            throw new Error("Comment likes are not supported yet");
-        } else {
-            throw new Error(`Unsupported model type: ${modelType}`);
+        if (!modelId || !modelType) {
+            throw new AppError(400, 'modelId and modelType are required');
+        }
+        if (modelType !== "Tweet") {
+            throw new AppError(400, `Likes on ${modelType} are not supported`);
+        }
+        if (!isValidObjectId(modelId)) {
+            throw new AppError(400, 'Invalid modelId');
         }
 
+        const likeable = await this.tweetRepository.get(modelId);
+
         if (!likeable) {
-            throw new Error(`${modelType} not found`);
+            throw new AppError(404, `${modelType} not found`);
         }
 
         const existingLike = await this.likeRepository.findByUserIdAndLikeable({
